@@ -1,6 +1,9 @@
 
 #include "Game.h"
 #include <iostream>
+#include <string>
+#include <stdexcept>
+
 
 using namespace std;
 
@@ -15,7 +18,7 @@ void Game::Run()
         cout << "2. Instructions\n";
         cout << "3. Exit\n";
         cout << "Enter choice: ";
-        cin >> choice;
+        choice = GetValidInput(1, 3);
 
         switch (choice)
         {
@@ -40,6 +43,40 @@ void Game::Run()
     }
 }
 
+int GetValidInput(int minimum, int maximum)
+{
+    string input;
+    int choice;
+
+    while (true)
+    {
+        try
+        {
+            getline(cin, input);
+
+            size_t position;
+            choice = stoi(input, &position);
+
+            if (position != input.length())
+            {
+                throw invalid_argument("Invalid input");
+            }
+
+            if (choice < minimum || choice > maximum)
+            {
+                throw out_of_range("Invalid choice");
+            }
+
+            return choice;
+        }
+        catch (const exception&)
+        {
+            cout << "Invalid input. Please enter a number between "
+                << minimum << " and " << maximum << ": ";
+        }
+    }
+}
+
 void Game::Combat()
 {
     int choice = 0;
@@ -57,7 +94,7 @@ void Game::Combat()
         cout << "2. Heal\n";
         cout << "3. Run Away\n";
         cout << "Enter choice: ";
-        cin >> choice;
+        choice = GetValidInput(1, 3);
 
         if (choice == 1)
         {
