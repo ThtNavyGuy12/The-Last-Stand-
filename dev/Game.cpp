@@ -47,10 +47,13 @@ int GetValidInput(int minimum, int maximum)
 void Game::Run()
 {
     int choice = 0;
+    int score = 0;
+    int highScore = 0;
 
     while (choice != 3)
     {
         cout << "\n=== THE LAST STAND ===\n";
+        cout << "High Score: " << highScore << endl;
         cout << "1. Start Game\n";
         cout << "2. Instructions\n";
         cout << "3. Exit\n";
@@ -106,6 +109,8 @@ void Game::Run()
 void Game::Combat()
 {
     int choice = 0;
+    int score = 0;
+    int highScore = 0;
 
     while (player.GetHealth() > 0 &&
         enemy.GetHealth() > 0)
