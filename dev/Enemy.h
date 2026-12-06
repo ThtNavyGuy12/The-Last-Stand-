@@ -9,9 +9,11 @@ private:
 
 public:
     Enemy();
+    Enemy(int enemyHealth, int enemyDamage);
 
     int GetHealth();
     int GetDamage();
 
     void TakeDamage(int amount);
 };
+

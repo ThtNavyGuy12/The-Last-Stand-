@@ -7,6 +7,12 @@ Enemy::Enemy()
     damage = 10;
 }
 
+Enemy::Enemy(int enemyHealth, int enemyDamage)
+{
+    health = enemyHealth;
+    damage = enemyDamage;
+}
+
 int Enemy::GetHealth()
 {
     return health;
@@ -26,3 +32,4 @@ void Enemy::TakeDamage(int amount)
         health = 0;
     }
 }
+

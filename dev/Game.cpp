@@ -1,47 +1,11 @@
 
+
 #include "Game.h"
 #include <iostream>
 #include <string>
 #include <stdexcept>
 
-
 using namespace std;
-
-void Game::Run()
-{
-    int choice = 0;
-
-    while (choice != 3)
-    {
-        cout << "\n=== DUNGEON SURVIVAL ===\n";
-        cout << "1. Start Game\n";
-        cout << "2. Instructions\n";
-        cout << "3. Exit\n";
-        cout << "Enter choice: ";
-        choice = GetValidInput(1, 3);
-
-        switch (choice)
-        {
-        case 1:
-            player = Player();
-            enemy = Enemy();
-            Combat();
-            break;
-
-        case 2:
-            cout << "Defeat the enemy and survive!\n";
-            break;
-
-        case 3:
-            cout << "Thanks for playing!\n";
-            break;
-
-        default:
-            cout << "Invalid choice.\n";
-            break;
-        }
-    }
-}
 
 int GetValidInput(int minimum, int maximum)
 {
@@ -52,7 +16,10 @@ int GetValidInput(int minimum, int maximum)
     {
         try
         {
-            getline(cin, input);
+            if (!getline(cin, input))
+            {
+                return maximum;
+            }
 
             size_t position;
             choice = stoi(input, &position);
@@ -77,6 +44,64 @@ int GetValidInput(int minimum, int maximum)
     }
 }
 
+void Game::Run()
+{
+    int choice = 0;
+
+    while (choice != 3)
+    {
+        cout << "\n=== THE LAST STAND ===\n";
+        cout << "1. Start Game\n";
+        cout << "2. Instructions\n";
+        cout << "3. Exit\n";
+        cout << "Enter choice: ";
+
+        choice = GetValidInput(1, 3);
+
+        switch (choice)
+        {
+        case 1:
+            player = Player();
+
+            for (int wave = 1; wave <= 3; wave++)
+            {
+                cout << "\n=== WAVE " << wave << " OF 3 ===\n";
+
+                enemy = Enemy(50 + (wave - 1) * 20,
+                    10 + (wave - 1) * 5);
+
+                Combat();
+
+                if (player.GetHealth() <= 0)
+                {
+                    break;
+                }
+
+                if (enemy.GetHealth() > 0)
+                {
+                    cout << "You abandoned the survival challenge!\n";
+                    break;
+                }
+
+                if (wave == 3)
+                {
+                    cout << "\nVICTORY! You survived all three waves!\n";
+                }
+            }
+            break;
+
+
+        case 2:
+            cout << "Defeat the enemy and survive!\n";
+            break;
+
+        case 3:
+            cout << "Thanks for playing!\n";
+            break;
+        }
+    }
+}
+
 void Game::Combat()
 {
     int choice = 0;
@@ -94,6 +119,7 @@ void Game::Combat()
         cout << "2. Heal\n";
         cout << "3. Run Away\n";
         cout << "Enter choice: ";
+
         choice = GetValidInput(1, 3);
 
         if (choice == 1)
@@ -110,11 +136,6 @@ void Game::Combat()
         {
             cout << "You escaped!\n";
             return;
-        }
-        else
-        {
-            cout << "Invalid choice.\n";
-            continue;
         }
 
         if (enemy.GetHealth() > 0)
