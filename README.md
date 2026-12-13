@@ -58,3 +58,27 @@ I improved my understanding of class design, refactoring, code organization, and
 - Improve enemy combat mechanics.
 - Continue refining code organization.
 - Prepare the application for the final milestone.
+## Week 2 - Project Stand-Up
+
+### Overview
+This week, I expanded The Last Stand by adding three
+enemy waves, reusable input validation, improved combat
+feedback, and a score and high score system.
+
+### Challenges
+One challenge I encountered was fixing compilation and
+linker errors while implementing input validation.
+I resolved these issues by restoring missing functions
+and organizing my Game.cpp file.
+
+### Accomplishments
+I improved my understanding of try/catch statements,
+constructors, loops, and input validation. I also
+improved my game's usability and added more gameplay
+features. I continued using GitHub to manage my
+development progress.
+
+### Next Steps
+Before Week 3, I plan to continue testing my game,
+fix any remaining bugs, improve enemy difficulty,
+and expand the overall gameplay experience.
