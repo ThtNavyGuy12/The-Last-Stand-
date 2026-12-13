@@ -1,98 +1,409 @@
 
 #include "Game.h"
 #include <iostream>
+#include <string>
+#include <stdexcept>
 
 using namespace std;
 
+const int TOTAL_WAVES = 6;
+
+// Input validation
+int GetValidInput(int minimum, int maximum)
+{
+    string input;
+
+    while (true)
+    {
+        try
+        {
+            if (!getline(cin, input))
+            {
+                return maximum;
+            }
+
+            size_t position = 0;
+            int choice = stoi(input, &position);
+
+            if (position != input.length())
+            {
+                throw invalid_argument("Invalid input");
+            }
+
+            if (choice < minimum || choice > maximum)
+            {
+                throw out_of_range("Invalid choice");
+            }
+
+            return choice;
+        }
+        catch (const exception&)
+        {
+            cout << "Invalid input. Please enter a number between "
+                << minimum << " and " << maximum << ": ";
+        }
+    }
+}
+
+// Main game loop
 void Game::Run()
 {
     int choice = 0;
 
     while (choice != 3)
     {
-        cout << "\n=== DUNGEON SURVIVAL ===\n";
-        cout << "1. Start Game\n";
-        cout << "2. Instructions\n";
-        cout << "3. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
+        ShowMenu();
+
+        choice = GetValidInput(1, 3);
 
         switch (choice)
         {
         case 1:
-            player = Player();
-            enemy = Enemy();
-            Combat();
+            StartGame();
             break;
 
         case 2:
-            cout << "Defeat the enemy and survive!\n";
+            ShowInstructions();
             break;
 
         case 3:
             cout << "Thanks for playing!\n";
             break;
-
-        default:
-            cout << "Invalid choice.\n";
-            break;
         }
     }
 }
 
-void Game::Combat()
+// Main menu
+void Game::ShowMenu()
 {
-    int choice = 0;
+    cout << "\n============================\n";
+    cout << "       THE LAST STAND\n";
+    cout << "============================\n";
+    cout << "High Score: " << highScore << endl;
+    cout << "1. Start Game\n";
+    cout << "2. Instructions\n";
+    cout << "3. Exit\n";
+    cout << "Enter choice: ";
+}
 
-    while (player.GetHealth() > 0 &&
-        enemy.GetHealth() > 0)
+// Game instructions
+void Game::ShowInstructions()
+{
+    cout << "\n=== INSTRUCTIONS ===\n";
+    cout << "Choose your character class.\n";
+    cout << "Survive six waves of enemies.\n";
+    cout << "Each wave introduces a stronger enemy.\n";
+    cout << "Attack to damage enemies.\n";
+    cout << "Heal to recover health.\n";
+    cout << "Enemies attack after your turn.\n";
+    cout << "Health fully recovers between waves.\n";
+    cout << "Running away ends the challenge.\n";
+    cout << "Earn 100 points per normal enemy.\n";
+    cout << "Earn 500 points for defeating the boss.\n";
+    cout << "Maximum possible score: 1000\n";
+}
+
+// Character selection
+void Game::SelectClass()
+{
+    cout << "\n=== SELECT YOUR CLASS ===\n";
+
+    cout << "\n1. SOLDIER\n";
+    cout << "Health: 100\n";
+    cout << "Damage: 25\n";
+    cout << "Healing: 40\n";
+    cout << "Balanced combat class.\n";
+
+    cout << "\n2. MEDIC\n";
+    cout << "Health: 100\n";
+    cout << "Damage: 15\n";
+    cout << "Healing: 55\n";
+    cout << "Strong healing abilities.\n";
+
+    cout << "\n3. HEAVY\n";
+    cout << "Health: 150\n";
+    cout << "Damage: 30\n";
+    cout << "Healing: 35\n";
+    cout << "High health and attack damage.\n";
+
+    cout << "\nSelect your class: ";
+
+    int choice = GetValidInput(1, 3);
+
+    player = Player(choice);
+
+    cout << "\nYou selected: "
+        << player.GetClassName() << "!\n";
+}
+
+// Start a new survival challenge
+void Game::StartGame()
+{
+    SelectClass();
+
+    score = 0;
+    wavesCompleted = 0;
+
+    for (int wave = 1; wave <= TOTAL_WAVES; wave++)
     {
-        cout << "\nPlayer Health: ";
-        cout << player.GetHealth() << endl;
+        enemy = Enemy(wave);
 
-        cout << "Enemy Health: ";
-        cout << enemy.GetHealth() << endl;
+        cout << "\n============================\n";
+        cout << "       WAVE " << wave
+            << " OF " << TOTAL_WAVES << endl;
+        cout << "============================\n";
 
-        cout << "\n1. Attack\n";
-        cout << "2. Heal\n";
-        cout << "3. Run Away\n";
-        cout << "Enter choice: ";
-        cin >> choice;
+        if (wave == TOTAL_WAVES)
+        {
+            cout << "\n!!! FINAL BOSS BATTLE !!!\n";
+            cout << "The Commander has arrived!\n";
+        }
 
-        if (choice == 1)
+        cout << "Enemy: " << enemy.GetName() << endl;
+        cout << "Enemy Health: " << enemy.GetHealth() << endl;
+        cout << "Enemy Damage: " << enemy.GetDamage() << endl;
+
+        Combat();
+
+        if (player.GetHealth() <= 0)
         {
-            enemy.TakeDamage(player.GetDamage());
-            cout << "You attacked the enemy!\n";
-        }
-        else if (choice == 2)
-        {
-            player.Heal();
-            cout << "You healed yourself!\n";
-        }
-        else if (choice == 3)
-        {
-            cout << "You escaped!\n";
-            return;
-        }
-        else
-        {
-            cout << "Invalid choice.\n";
-            continue;
+            break;
         }
 
         if (enemy.GetHealth() > 0)
         {
+            cout << "You abandoned the survival challenge!\n";
+            break;
+        }
+
+        wavesCompleted++;
+
+        UpdateScore();
+
+        if (wave < TOTAL_WAVES)
+        {
+            int oldHealth = player.GetHealth();
+
+            player.FullHeal();
+
+            cout << "\nWave completed!\n";
+
+            cout << "Health recovered: "
+                << player.GetHealth() - oldHealth
+                << endl;
+
+            cout << "Your health has been fully restored!\n";
+
+            cout << "Press Enter to continue...";
+
+            string pause;
+            getline(cin, pause);
+        }
+    }
+
+    if (wavesCompleted == TOTAL_WAVES)
+    {
+        cout << "\n============================\n";
+        cout << "          VICTORY!\n";
+        cout << "============================\n";
+        cout << "You defeated the Commander!\n";
+        cout << "You survived all six waves!\n";
+    }
+
+    ShowResults();
+}
+
+// Combat system
+void Game::Combat()
+{
+    while (player.GetHealth() > 0 &&
+        enemy.GetHealth() > 0)
+    {
+        cout << "\n============================\n";
+        cout << "       COMBAT STATUS\n";
+        cout << "============================\n";
+
+        cout << "Class: "
+            << player.GetClassName() << endl;
+
+        cout << "Player Health: "
+            << player.GetHealth() << "/"
+            << player.GetMaxHealth() << endl;
+
+        cout << "Enemy: "
+            << enemy.GetName() << endl;
+
+        cout << "Enemy Health: "
+            << enemy.GetHealth() << "/"
+            << enemy.GetMaxHealth() << endl;
+
+        cout << "Enemy Damage: "
+            << enemy.GetDamage() << endl;
+
+        cout << "Current Score: "
+            << score << endl;
+
+        if (player.GetHealth() <=
+            player.GetMaxHealth() * 0.30)
+        {
+            cout << "WARNING: Your health is low!\n";
+        }
+
+        cout << "\n1. Attack (Deal "
+            << player.GetDamage() << " damage)\n";
+
+        cout << "2. Heal (Recover up to "
+            << player.GetHealAmount() << " health)\n";
+
+        cout << "3. Run Away\n";
+        cout << "Enter choice: ";
+
+        int choice = GetValidInput(1, 3);
+
+        switch (choice)
+        {
+        case 1:
+        {
+            int oldHealth = enemy.GetHealth();
+
+            enemy.TakeDamage(player.GetDamage());
+
+            cout << "\nYou dealt "
+                << oldHealth - enemy.GetHealth()
+                << " damage to the "
+                << enemy.GetName() << "!\n";
+
+            break;
+        }
+
+        case 2:
+        {
+            if (player.GetHealth() ==
+                player.GetMaxHealth())
+            {
+                cout << "Your health is already full!\n";
+                continue;
+            }
+
+            int oldHealth = player.GetHealth();
+
+            player.Heal();
+
+            cout << "\nYou recovered "
+                << player.GetHealth() - oldHealth
+                << " health!\n";
+
+            cout << "Health after healing: "
+                << player.GetHealth() << "/"
+                << player.GetMaxHealth() << endl;
+
+            break;
+        }
+
+        case 3:
+            cout << "\nYou escaped from combat!\n";
+            return;
+        }
+
+        // Enemy attacks if still alive
+        if (enemy.GetHealth() > 0)
+        {
+            int oldHealth = player.GetHealth();
+
             player.TakeDamage(enemy.GetDamage());
-            cout << "The enemy attacked you!\n";
+
+            cout << "The " << enemy.GetName()
+                << " dealt "
+                << oldHealth - player.GetHealth()
+                << " damage to you!\n";
+
+            cout << "Health after enemy attack: "
+                << player.GetHealth() << "/"
+                << player.GetMaxHealth() << endl;
         }
     }
 
     if (player.GetHealth() <= 0)
     {
-        cout << "\nGame Over!\n";
+        cout << "\n=== GAME OVER ===\n";
+
+        cout << "You were defeated by the "
+            << enemy.GetName() << "!\n";
     }
     else
     {
-        cout << "\nYou defeated the enemy!\n";
+        cout << "\n=== ENEMY DEFEATED ===\n";
+
+        cout << "You defeated the "
+            << enemy.GetName() << "!\n";
+
+        cout << "Remaining health: "
+            << player.GetHealth() << "/"
+            << player.GetMaxHealth() << endl;
+    }
+}
+
+// Score tracking
+void Game::UpdateScore()
+{
+    int points = 100;
+
+    if (wavesCompleted == TOTAL_WAVES)
+    {
+        points = 500;
+        cout << "\nBOSS DEFEATED! BONUS POINTS!\n";
+    }
+
+    score += points;
+
+    cout << "You earned "
+        << points << " points!\n";
+
+    cout << "Current Score: "
+        << score << endl;
+
+    if (score > highScore)
+    {
+        highScore = score;
+
+        cout << "NEW HIGH SCORE!\n";
+    }
+}
+
+// Final results
+void Game::ShowResults()
+{
+    cout << "\n============================\n";
+    cout << "       FINAL RESULTS\n";
+    cout << "============================\n";
+
+    cout << "Class: "
+        << player.GetClassName() << endl;
+
+    cout << "Waves Completed: "
+        << wavesCompleted << "/"
+        << TOTAL_WAVES << endl;
+
+    cout << "Final Score: "
+        << score << "/1000\n";
+
+    cout << "High Score: "
+        << highScore << endl;
+
+    cout << "Remaining Health: "
+        << player.GetHealth() << "/"
+        << player.GetMaxHealth() << endl;
+
+    if (wavesCompleted == TOTAL_WAVES)
+    {
+        cout << "Result: VICTORY\n";
+    }
+    else if (player.GetHealth() <= 0)
+    {
+        cout << "Result: DEFEAT\n";
+    }
+    else
+    {
+        cout << "Result: RETREATED\n";
     }
 }
