@@ -4,6 +4,8 @@
 #include <string>
 #include <stdexcept>
 
+
+
 using namespace std;
 
 const int TOTAL_WAVES = 6;
@@ -140,6 +142,8 @@ void Game::SelectClass()
 void Game::StartGame()
 {
     SelectClass();
+
+    inventory = Inventory();
 
     score = 0;
     wavesCompleted = 0;
@@ -278,10 +282,15 @@ void Game::Combat()
 
         case 2:
         {
-            if (player.GetHealth() ==
-                player.GetMaxHealth())
+            if (player.GetHealth() == player.GetMaxHealth())
             {
                 cout << "Your health is already full!\n";
+                continue;
+            }
+
+            if (!inventory.UseHealthPack())
+            {
+                cout << "You have no health packs remaining!\n";
                 continue;
             }
 
@@ -289,7 +298,9 @@ void Game::Combat()
 
             player.Heal();
 
-            cout << "\nYou recovered "
+            cout << "\nYou used a health pack!\n";
+
+            cout << "You recovered "
                 << player.GetHealth() - oldHealth
                 << " health!\n";
 
@@ -297,9 +308,11 @@ void Game::Combat()
                 << player.GetHealth() << "/"
                 << player.GetMaxHealth() << endl;
 
+            cout << "Health packs remaining: "
+                << inventory.GetHealthPacks() << endl;
+
             break;
         }
-
         case 3:
             cout << "\nYou escaped from combat!\n";
             return;
@@ -342,7 +355,6 @@ void Game::Combat()
             << player.GetMaxHealth() << endl;
     }
 }
-
 // Score tracking
 void Game::UpdateScore()
 {
