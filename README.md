@@ -82,3 +82,20 @@ development progress.
 Before Week 3, I plan to continue testing my game,
 fix any remaining bugs, improve enemy difficulty,
 and expand the overall gameplay experience.
+
+## Milestone 4 – Final Project Stand-Up
+
+### Overview
+The Last Stand is a C++ console-based survival game where players select a character class, fight through six enemy waves, manage health packs, and earn high scores. The objective is to survive all six waves and defeat the final boss.
+
+### Project Wrap-Up
+During the final milestone, I completed the inventory system, implemented limited health packs, added loot rewards, improved combat mechanics, and updated the game instructions. I also refactored the healing system using object references and balanced enemy difficulty. I tested the game and resolved issues discovered during development.
+
+### Challenges
+One of my biggest challenges was integrating the inventory system into combat without causing unnecessary enemy attacks or wasting health packs. Another challenge was balancing the final boss so that the game remained challenging without being excessively difficult. I also worked through GitHub and version control issues throughout the project.
+
+### Biggest Takeaway
+My biggest takeaway from this course is the importance of planning, testing, refactoring, and version control. Breaking development into smaller tasks helped me manage my project and improve my understanding of C++ programming. I feel more confident working with classes, objects, references, and GitHub.
+
+### Future Development
+If I continue developing The Last Stand, I would like to add additional enemy types, save high scores to a file, introduce more character abilities, and expand the inventory system.
