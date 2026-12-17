@@ -30,6 +30,10 @@
 - Prevented players from healing when no health packs remain.
 - Prevented health packs from being consumed when the player's health is already full.
 - Prevented unsuccessful healing attempts from triggering enemy attacks.
+- Identified excessive enemy difficulty during final gameplay testing.
+- Rebalanced enemy damage in waves three through six.
+- Improved final boss difficulty while maintaining progressively challenging combat.
+- Retested gameplay after adjusting enemy statistics.
 
 ## Usability Improvements
 
