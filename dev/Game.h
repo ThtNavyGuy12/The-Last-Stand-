@@ -1,12 +1,14 @@
 #pragma once
 #include "Player.h"
 #include "Enemy.h"
+#include "Inventory.h"
 
 class Game
 {
 private:
     Player player;
     Enemy enemy;
+    Inventory inventory;
 
     int score = 0;
     int highScore = 0;

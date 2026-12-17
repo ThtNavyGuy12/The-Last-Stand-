@@ -4,9 +4,44 @@
 #include <string>
 #include <stdexcept>
 
+
+
 using namespace std;
 
 const int TOTAL_WAVES = 6;
+bool HealPlayer(Player& player, Inventory& inventory)
+{
+    if (player.GetHealth() == player.GetMaxHealth())
+    {
+        cout << "Your health is already full!\n";
+        return false;
+    }
+
+    if (!inventory.UseHealthPack())
+    {
+        cout << "You have no health packs remaining!\n";
+        return false;
+    }
+
+    int oldHealth = player.GetHealth();
+
+    player.Heal();
+
+    cout << "\nYou used a health pack!\n";
+
+    cout << "You recovered "
+        << player.GetHealth() - oldHealth
+        << " health!\n";
+
+    cout << "Health after healing: "
+        << player.GetHealth() << "/"
+        << player.GetMaxHealth() << endl;
+
+    cout << "Health packs remaining: "
+        << inventory.GetHealthPacks() << endl;
+
+    return true;
+}
 
 // Input validation
 int GetValidInput(int minimum, int maximum)
@@ -85,7 +120,6 @@ void Game::ShowMenu()
     cout << "3. Exit\n";
     cout << "Enter choice: ";
 }
-
 // Game instructions
 void Game::ShowInstructions()
 {
@@ -94,15 +128,19 @@ void Game::ShowInstructions()
     cout << "Survive six waves of enemies.\n";
     cout << "Each wave introduces a stronger enemy.\n";
     cout << "Attack to damage enemies.\n";
-    cout << "Heal to recover health.\n";
-    cout << "Enemies attack after your turn.\n";
+    cout << "You start with three health packs.\n";
+    cout << "Healing consumes one health pack.\n";
+    cout << "Each class has a different healing amount.\n";
+    cout << "Select View Inventory to check your supplies.\n";
+    cout << "Viewing inventory does not cost a turn.\n";
+    cout << "Earn one health pack after each normal wave.\n";
+    cout << "Enemies attack after attacking or healing.\n";
     cout << "Health fully recovers between waves.\n";
     cout << "Running away ends the challenge.\n";
     cout << "Earn 100 points per normal enemy.\n";
     cout << "Earn 500 points for defeating the boss.\n";
     cout << "Maximum possible score: 1000\n";
 }
-
 // Character selection
 void Game::SelectClass()
 {
@@ -140,6 +178,8 @@ void Game::SelectClass()
 void Game::StartGame()
 {
     SelectClass();
+
+    inventory = Inventory();
 
     score = 0;
     wavesCompleted = 0;
@@ -182,8 +222,14 @@ void Game::StartGame()
 
         if (wave < TOTAL_WAVES)
         {
-            int oldHealth = player.GetHealth();
+            inventory.AddHealthPacks(1);
 
+            cout << "\n=== LOOT REWARD ===\n";
+            cout << "You received 1 health pack!\n";
+            cout << "Total Health Packs: "
+                << inventory.GetHealthPacks() << endl;
+
+            int oldHealth = player.GetHealth();
             player.FullHeal();
 
             cout << "\nWave completed!\n";
@@ -243,6 +289,9 @@ void Game::Combat()
         cout << "Current Score: "
             << score << endl;
 
+        cout << "Health Packs: "
+            << inventory.GetHealthPacks() << endl;
+
         if (player.GetHealth() <=
             player.GetMaxHealth() * 0.30)
         {
@@ -256,9 +305,15 @@ void Game::Combat()
             << player.GetHealAmount() << " health)\n";
 
         cout << "3. Run Away\n";
+        cout << "4. View Inventory\n";
         cout << "Enter choice: ";
 
-        int choice = GetValidInput(1, 3);
+        int choice = GetValidInput(1, 4);
+
+        if (!cin)
+        {
+            return;
+        }
 
         switch (choice)
         {
@@ -278,24 +333,10 @@ void Game::Combat()
 
         case 2:
         {
-            if (player.GetHealth() ==
-                player.GetMaxHealth())
+            if (!HealPlayer(player, inventory))
             {
-                cout << "Your health is already full!\n";
                 continue;
             }
-
-            int oldHealth = player.GetHealth();
-
-            player.Heal();
-
-            cout << "\nYou recovered "
-                << player.GetHealth() - oldHealth
-                << " health!\n";
-
-            cout << "Health after healing: "
-                << player.GetHealth() << "/"
-                << player.GetMaxHealth() << endl;
 
             break;
         }
@@ -303,6 +344,18 @@ void Game::Combat()
         case 3:
             cout << "\nYou escaped from combat!\n";
             return;
+
+        case 4:
+        {
+            inventory.DisplayInventory();
+
+            cout << "Press Enter to continue...";
+
+            string pause;
+            getline(cin, pause);
+
+            continue;
+        }
         }
 
         // Enemy attacks if still alive
@@ -342,7 +395,6 @@ void Game::Combat()
             << player.GetMaxHealth() << endl;
     }
 }
-
 // Score tracking
 void Game::UpdateScore()
 {
@@ -361,6 +413,8 @@ void Game::UpdateScore()
 
     cout << "Current Score: "
         << score << endl;
+    cout << "Health Packs: "
+        << inventory.GetHealthPacks() << endl;
 
     if (score > highScore)
     {
