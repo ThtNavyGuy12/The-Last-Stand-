@@ -31,25 +31,25 @@ Enemy::Enemy(int wave)
     case 3:
         enemyName = "Assault Trooper";
         maxHealth = 80;
-        damage = 15;
+        damage = 12;
         break;
 
     case 4:
         enemyName = "Elite Soldier";
         maxHealth = 100;
-        damage = 20;
+        damage = 15;
         break;
 
     case 5:
         enemyName = "Juggernaut";
         maxHealth = 125;
-        damage = 25;
+        damage = 18;
         break;
 
     case 6:
         enemyName = "Commander";
         maxHealth = 150;
-        damage = 30;
+        damage = 20;
         break;
 
     default:
