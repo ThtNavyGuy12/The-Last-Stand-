@@ -9,6 +9,39 @@
 using namespace std;
 
 const int TOTAL_WAVES = 6;
+bool HealPlayer(Player& player, Inventory& inventory)
+{
+    if (player.GetHealth() == player.GetMaxHealth())
+    {
+        cout << "Your health is already full!\n";
+        return false;
+    }
+
+    if (!inventory.UseHealthPack())
+    {
+        cout << "You have no health packs remaining!\n";
+        return false;
+    }
+
+    int oldHealth = player.GetHealth();
+
+    player.Heal();
+
+    cout << "\nYou used a health pack!\n";
+
+    cout << "You recovered "
+        << player.GetHealth() - oldHealth
+        << " health!\n";
+
+    cout << "Health after healing: "
+        << player.GetHealth() << "/"
+        << player.GetMaxHealth() << endl;
+
+    cout << "Health packs remaining: "
+        << inventory.GetHealthPacks() << endl;
+
+    return true;
+}
 
 // Input validation
 int GetValidInput(int minimum, int maximum)
@@ -300,34 +333,10 @@ void Game::Combat()
 
         case 2:
         {
-            if (player.GetHealth() == player.GetMaxHealth())
+            if (!HealPlayer(player, inventory))
             {
-                cout << "Your health is already full!\n";
                 continue;
             }
-
-            if (!inventory.UseHealthPack())
-            {
-                cout << "You have no health packs remaining!\n";
-                continue;
-            }
-
-            int oldHealth = player.GetHealth();
-
-            player.Heal();
-
-            cout << "\nYou used a health pack!\n";
-
-            cout << "You recovered "
-                << player.GetHealth() - oldHealth
-                << " health!\n";
-
-            cout << "Health after healing: "
-                << player.GetHealth() << "/"
-                << player.GetMaxHealth() << endl;
-
-            cout << "Health packs remaining: "
-                << inventory.GetHealthPacks() << endl;
 
             break;
         }
